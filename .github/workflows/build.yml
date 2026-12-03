@@ -1,0 +1,46 @@
+
+name: Build Music Flow APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'MusicFlow-Android-Project.zip'
+      - '.github/workflows/build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Extract project
+        run: unzip -q MusicFlow-Android-Project.zip -d source
+
+      - name: Build APK
+        working-directory: source/MusicFlow
+        run: |
+          gradle --version
+          gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MusicFlow-APK
+          path: source/MusicFlow/app/build/outputs/apk/debug/app-debug.apk
